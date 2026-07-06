@@ -44,6 +44,11 @@ class PayrollController extends Controller
         return redirect()->route('payrolls.index');
     }
 
+    public function show(Payroll $payroll){
+
+        return view('payrolls.show', compact('payroll'));
+    }
+
     public function edit(Payroll $payroll){
 
         $employees = Employee::all();
