@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Payroll;
+use App\Models\Employee;
+
+class PayrollController extends Controller
+{
+    public function index()
+    {
+        // $employees = Employee::all();
+        $payrolls = Payroll::all();
+
+        return view('payrolls.index', compact('payrolls'));
+    }
+
+    public function create()
+    {
+        $employees = Employee::all();
+
+        return view('payrolls.create', compact('employees'));
+    }
+
+    public function store(Request $request){
+
+        $request->validate([
+            'employee_id' => 'required',
+            'salary' => 'required|numeric',
+            'bonuses' => 'nullable|numeric',
+            'deductions' => 'nullable|numeric',
+            'net_salary' => 'nullable|numeric',
+            'pay_date' => 'required|date',
+        ]);
+
+        // calculate net salary (salary + bonuses - deductions)
+        $request->merge([
+            'net_salary' => $request->input('salary') + $request->input('bonuses', 0) - $request->input('deductions', 0),
+        ]);
+
+        Payroll::create($request->all());
+
+        return redirect()->route('payrolls.index');
+    }
+
+    public function edit(Payroll $payroll){
+
+        $employees = Employee::all();
+
+        return view('payrolls.edit', compact('payroll', 'employees'));
+    }
+
+    public function update(Request $request, Payroll $payroll){
+
+        $request->validate([
+            'employee_id' => 'required',
+            'salary' => 'required|numeric',
+            'bonuses' => 'nullable|numeric',
+            'deductions' => 'nullable|numeric',
+            'net_salary' => 'nullable|numeric',
+            'pay_date' => 'required|date',
+        ]);
+
+        // calculate net salary (salary + bonuses - deductions)
+        $request->merge([
+            'net_salary' => $request->input('salary') + $request->input('bonuses', 0) - $request->input('deductions', 0),
+        ]);
+
+        $payroll->update($request->all());
+
+        return redirect()->route('payrolls.index')->with('success', 'Payroll updated successfully');
+    }
+
+    public function destroy(Payroll $payroll){
+
+        $payroll->delete();
+
+        return redirect()->route('payrolls.index')->with('success', 'Payroll deleted successfully');
+    }
+}

@@ -6,6 +6,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\DepartementController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\PresenceController;
+use App\Http\Controllers\PayrollController;
 
 
 Route::get('/', function () {
@@ -19,6 +22,15 @@ Route::resource('/employees', EmployeeController::class);
 
 //handling departement
 Route::resource('/departements', DepartementController::class);
+
+//handling Role
+Route::resource('/roles', RoleController::class);
+
+//handling Presences
+Route::resource('/presences', PresenceController::class);
+
+//handling Payrolls
+Route::resource('/payrolls', PayrollController::class);
 
 //handle tasks
 Route::resource('/tasks', TaskController::class);

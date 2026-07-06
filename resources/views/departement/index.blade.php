@@ -12,7 +12,7 @@
     <div class="page-title">
         <div class="row">
             <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>Tasks</h3>
+                <h3>departements</h3>
                 <p class="text-subtitle text-muted">A sortable, searchable, paginated table without dependencies thanks to simple-datatables.</p>
             </div>
             <div class="col-12 col-md-6 order-md-2 order-first">
@@ -46,39 +46,28 @@
                 <table class="table table-striped" id="table1">
                     <thead>
                         <tr>
-                            <th>Title</th>
-                            <th>Assigned To</th>
-                            <th>Due Date</th>
+                            <th>Name</th>
+                            <th>Description</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($tasks as $task)
+                        @foreach($departements as $departement)
                         <tr>
-                            <td>{{ $task->title }}</td>
-                            <td>{{ $task->employee->fullname }}</td>
-                            <td>{{ $task->due_date }}</td>
+                            <td>{{ $departement->name }}</td>
+                            <td>{{ $departement->description }}</td>
                             <td>
-                                @if ($task->status == 'pending')
-                                    <span class="text-warning">Pending</span>
-                                @elseif ($task->status == 'done')
-                                    <span class="text-success">Done</span>
+                                @if ($departement->status == 'inactive')
+                                    <span class="text-warning">Inactive</span>
                                 @else
-                                    <span class="text-info">{{ $task->status }}</span>
+                                    <span class="text-success">Active</span>
                                 @endif
                             </td>
                             <td>
-                                <a href="{{ route('tasks.show', $task->id) }}" class="btn btn-info btn-sm">View</a>
 
-                                @if ($task->status == 'pending')
-                                    <a href="{{ route('tasks.done', $task->id) }}" class="btn btn-success btn-sm">Mark as Done</a>
-                                @else
-                                    <a href="{{ route('tasks.pending', $task->id) }}" class="btn btn-warning btn-sm">Mark as Pending</a>
-                                @endif
-
-                                <a href="{{ route('tasks.edit', $task->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form action="{{ route('tasks.destroy', $task->id) }}" method="POST" style="display:inline">
+                                <a href="{{ route('departements.edit', $departement->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                <form action="{{ route('departements.destroy', $departement->id) }}" method="POST" style="display:inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>

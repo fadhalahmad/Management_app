@@ -163,6 +163,11 @@
     let date = flatpickr('.date',{
         dateFormat: "Y-m-d",
     });
+
+    let datetime = flatpickr('.datetime',{
+        enableTime: true,
+        dateFormat: "Y-m-d H:i:s",
+    });
 </script>
 </body>
 
