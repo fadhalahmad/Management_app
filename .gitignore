@@ -1,4 +1,4 @@
-*.log
+storage/framework/views/**.log
 .DS_Store
 .env
 .env.backup
@@ -19,6 +19,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/storage/framework/views/*
 Homestead.json
 Homestead.yaml
 Thumbs.db
