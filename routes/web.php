@@ -9,6 +9,7 @@ use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\LeaveRequestController;
 
 
 Route::get('/', function () {
@@ -31,6 +32,11 @@ Route::resource('/presences', PresenceController::class);
 
 //handling Payrolls
 Route::resource('/payrolls', PayrollController::class);
+
+//handling Leave Requests
+Route::resource('/leave-requests', LeaveRequestController::class);
+Route::get('leave-requests/confirm/{id}', [LeaveRequestController::class, 'confirm'])->name('leave-requests.confirm');
+Route::get('leave-requests/reject/{id}', [LeaveRequestController::class, 'reject'])->name('leave-requests.reject');
 
 //handle tasks
 Route::resource('/tasks', TaskController::class);
