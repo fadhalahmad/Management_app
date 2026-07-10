@@ -35,65 +35,135 @@
                 </h5>
             </div>
             <div class="card-body">
-                <form action="{{ route('presences.store')}}" method="POST">
-                    @csrf
-                        <div class="mb-3">
-                            <label for="" class="from-label">Employee</label>
-                            <select name="employee_id" class="form-control" required>
-                                <option value="">Select Employee</option>
-                                @foreach($employees as $employee)
-                                    <option value="{{ $employee->id }}">{{ $employee->fullname }}</option>
-                                @endforeach
-                            </select>
-                            @error('employee_id')
-                                <div class="invalid-feadback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label for="" class="from-label">Check In</label>
-                            <input type="datetime-local" class="form-control datetime" name="check_in" required>
-                            @error('check_in')
-                                <div class="invalid-feadback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label for="" class="from-label">Check Out</label>
-                            <input type="datetime-local" class="form-control datetime" name="check_out">
-                            @error('check_out')
-                                <div class="invalid-feadback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                         <div class="mb-3">
-                            <label for="" class="from-label">Date</label>
-                            <input type="date" class="form-control date" name="date">
-                            @error('date')
-                                <div class="invalid-feadback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                @if(session('role') == 'HR')
+                    <form action="{{ route('presences.store')}}" method="POST">
+                        @csrf
+                            <div class="mb-3">
+                                <label for="" class="from-label">Employee</label>
+                                <select name="employee_id" class="form-control" required>
+                                    <option value="">Select Employee</option>
+                                    @foreach($employees as $employee)
+                                        <option value="{{ $employee->id }}">{{ $employee->fullname }}</option>
+                                    @endforeach
+                                </select>
+                                @error('employee_id')
+                                    <div class="invalid-feadback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="" class="from-label">Check In</label>
+                                <input type="datetime-local" class="form-control datetime" name="check_in" required>
+                                @error('check_in')
+                                    <div class="invalid-feadback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="" class="from-label">Check Out</label>
+                                <input type="datetime-local" class="form-control datetime" name="check_out">
+                                @error('check_out')
+                                    <div class="invalid-feadback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="" class="from-label">Date</label>
+                                <input type="date" class="form-control date" name="date">
+                                @error('date')
+                                    <div class="invalid-feadback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="" class="from-label">Status</label>
+                                <select name="status" class="form-control" required>
+                                    <option value="">Select Status</option>
+                                    <option value="present">Present</option>
+                                    <option value="absent">Absent</option>
+                                    <option value="late">Late</option>
+                                    <option value="leave">Leave</option>
+                                </select>
+                                @error('status')
+                                    <div class="invalid-feadback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <a href="{{ route('presences.index') }}" class="btn btn-secondary">Back to List</a>
+
+                    </form>
+                @else
+
+                    <form action="{{ route('presences.store') }}" method="POST">
+                        @csrf
+
+                        <div class="mb-3"><b>Note</b> : Mohon izinkan akses lokasi, supaya presensi diterima</div>
 
                         <div class="mb-3">
-                            <label for="" class="from-label">Status</label>
-                            <select name="status" class="form-control" required>
-                                <option value="">Select Status</option>
-                                <option value="present">Present</option>
-                                <option value="absent">Absent</option>
-                                <option value="late">Late</option>
-                                <option value="leave">Leave</option>
-                            </select>
-                            @error('status')
-                                <div class="invalid-feadback">{{ $message }}</div>
-                            @enderror
+                            <label for="" class="form-label">Latitude</label>
+                            <input type="text" class="form-control" name="latitude" id="latitude" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="" class="form-label">Longitude</label>
+                            <input type="text" class="form-control" name="longitude" id="longitude" required>
+                        </div>
+                        <div class="mb-3">
+                            <iframe width="500" height="300" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src=""></iframe>
                         </div>
 
+                        <button type="submit" class="btn btn-primary" id="btn-present" disabled>Present</button>
+                    </form>
 
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                        <a href="{{ route('presences.index') }}" class="btn btn-secondary">Back to List</a>
 
-                </form>
+                @endif
+
+
             </div>
         </div>
 
     </section>
 </div>
+
+<script>
+const iframe = document.querySelector('iframe');
+
+const officeLat = -6.276919;
+const officeLon = 106.796162;
+const threshold = 0.01;
+
+navigator.geolocation.getCurrentPosition(function(position){
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    iframe.src = `https://www.google.com/maps?q=${lat},${lon}&output=embed`;
+});
+
+document.addEventListener('DOMContentLoaded', (event) => {
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(function(position){
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lon;
+
+
+            // compare lokasi sekarang dan lokasi kantor
+            const distance = Math.sqrt(Math.pow(lat - officeLat, 2) + Math.pow(lon - officeLon, 2));
+
+            if (distance <= threshold){
+                alert('kamu berada dikantor, selamat bekerja');
+
+                document.querySelector('#btn-present').removeAttribute('disabled');
+
+            } else {
+                alert('kamu tidak ada dikantor, pastikan kamu ada di kantor untuk presensi');
+            }
+        });
+
+    }
+
+
+});
+
+</script>
 
 @endsection

@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Presence;
 use App\Models\Employee;
+use Carbon\Carbon;
 
 class PresenceController extends Controller
 {
     public function index(){
-
-        $presences = Presence::all();
+        if(session('role') == 'HR'){
+            $presences = Presence::all();
+        } else {
+            $presences = Presence::where('employee_id', session('employee_id'))->get();
+        }
         return view('presences.index', compact('presences'));
     }
 
@@ -22,16 +26,26 @@ class PresenceController extends Controller
     }
 
     public function store(Request $request){
+        if(session('role') == 'HR'){
+            $request->validate([
+                'employee_id' => 'required',
+                'check_in' => 'required',
+                'check_out' => 'nullable',
+                'date' => 'required|date',
+                'status' => 'required|string',
+            ]);
 
-        $request->validate([
-            'employee_id' => 'required',
-            'check_in' => 'required',
-            'check_out' => 'nullable',
-            'date' => 'required|date',
-            'status' => 'required|string',
-        ]);
-
-        Presence::create($request->all());
+            Presence::create($request->all());
+        } else {
+            Presence::create([
+                'employee_id' => session('employee_id'),
+                'check_in' => Carbon::now()->format('Y-m-d H:i:s'),
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'date' => Carbon::now()->format('Y-m-d'),
+                'status' => 'present'
+            ]);
+        }
 
         return redirect()->route('presences.index')->with('success', 'Presence created successfully.');
     }

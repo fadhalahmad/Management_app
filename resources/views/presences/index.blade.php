@@ -50,7 +50,9 @@
                             <th>Check in</th>
                             <th>Check out</th>
                             <th>Status</th>
-                            <th>Action</th>
+                            @if(session('role') == 'HR')
+                                <th>Action</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -67,12 +69,14 @@
                                 @endif
                             </td>
                             <td>
-                                <a href="{{ route('presences.edit', $presence->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form action="{{ route('presences.destroy', $presence->id) }}" method="POST" style="display:inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                </form>
+                                @if(session('role') == 'HR')
+                                    <a href="{{ route('presences.edit', $presence->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                    <form action="{{ route('presences.destroy', $presence->id) }}" method="POST" style="display:inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                @endif
 
                             </td>
                         </tr>
