@@ -10,8 +10,14 @@ class PayrollController extends Controller
 {
     public function index()
     {
-        // $employees = Employee::all();
-        $payrolls = Payroll::all();
+        if(session('role') == 'HR'){
+
+            $payrolls = Payroll::all();
+        } else {
+
+            $payrolls = Payroll::where('employee_id', session('employee_id'))->get();
+        }
+
 
         return view('payrolls.index', compact('payrolls'));
     }

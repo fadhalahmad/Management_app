@@ -5,11 +5,17 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\LeaveRequest;
 use App\Models\Employee;
+use Carbon\Carbon;
 
 class LeaveRequestController extends Controller
 {
     public function index(){
-        $leave_requests = LeaveRequest::all();
+        if(session('role') == 'HR'){
+            $leave_requests = LeaveRequest::all();
+
+        } else {
+            $leave_requests = LeaveRequest::where('employee_id', session('employee_id'))->get();
+        }
 
         return view('leave_requests.index', compact('leave_requests'));
     }
@@ -23,18 +29,31 @@ class LeaveRequestController extends Controller
 
     public function store(Request $request){
 
-        $request->validate([
-            'employee_id' => 'required',
-            'leave_type' => 'required|string|max:255',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date',
-        ]);
+        if(session('role') == 'HR'){
 
-        $request->merge([
-            'status' => 'pending'
-        ]);
+            $request->validate([
+                'employee_id' => 'required',
+                'leave_type' => 'required|string|max:255',
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+            ]);
 
-        LeaveRequest::create($request->all());
+            $request->merge([
+                'status' => 'pending'
+            ]);
+
+            LeaveRequest::create($request->all());
+        } else {
+
+            LeaveRequest::create([
+                'employee_id' => session('employee_id'),
+                'leave_type'  => $request->leave_type,
+                'start_date' => $request->start_date,
+                'end_date' => $request->end_date,
+                // 'date'  => Carbon::now()->format('Y-m-d'),
+                'status' => 'pending'
+            ]);
+        }
 
         return redirect()->route('leave-requests.index')->with('success', 'Leave request created successfully.');
     }

@@ -46,6 +46,7 @@
             <div class="card-body">
                 <form action="{{ route('leave-requests.store')}}" method="POST">
                     @csrf
+                    @if(session('role') == 'HR')
                         <div class="mb-3">
                             <label for="" class="from-label">Employee</label>
                             <select name="employee_id" class="form-control" required>
@@ -58,6 +59,7 @@
                                 <div class="invalid-feadback">{{ $message }}</div>
                             @enderror
                         </div>
+                    @endif
                         <div class="mb-3">
                             <label for="" class="from-label">Leave Type</label>
                             <select name="leave_type" class="form-control" required>

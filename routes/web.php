@@ -10,15 +10,19 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\LeaveRequestController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 
-Route::get('/', function () {
-    return view('welcome');
-});
+
+Route::get('/', [AuthenticatedSessionController::class, 'create']);
+
 
 Route::middleware('auth')->group(function() {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware(['role:HR,IT,Sales']);
+
+    Route::get('/dashboard/presence', [DashboardController::class, 'presence']);
+
 
     //handling employee
     Route::resource('/employees', EmployeeController::class)->middleware(['role:HR']);
@@ -46,7 +50,7 @@ Route::middleware('auth')->group(function() {
     Route::get('/tasks/pending/{id}', [TaskController::class, 'pending'])->name('tasks.pending')->middleware(['role:HR,IT,Sales']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->group(function() {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

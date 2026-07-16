@@ -51,7 +51,9 @@
                             <th>Start Date</th>
                             <th>End Date</th>
                             <th>Status</th>
-                            <th>Action</th>
+                            @if(session('role') == 'HR')
+                                <th>Action</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -71,18 +73,20 @@
                                 @endif
                             </td>
                             <td>
-                                @if ( $leave_request->status == 'pending' || $leave_request->status == 'reject')
-                                    <a href="{{ route('leave-requests.confirm', $leave_request->id) }}" class="btn btn-sm btn-success ">Confirm</a>
-                                @else
-                                    <a href="{{ route('leave-requests.reject', $leave_request->id) }}" class="btn btn-sm btn-secondary ">Reject</a>
-                                @endif
+                                @if(session('role') == 'HR')
+                                    @if ( $leave_request->status == 'pending' || $leave_request->status == 'reject')
+                                        <a href="{{ route('leave-requests.confirm', $leave_request->id) }}" class="btn btn-sm btn-success ">Confirm</a>
+                                    @else
+                                        <a href="{{ route('leave-requests.reject', $leave_request->id) }}" class="btn btn-sm btn-secondary ">Reject</a>
+                                    @endif
 
-                                <a href="{{ route('leave-requests.edit', $leave_request->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form action="{{ route('leave-requests.destroy', $leave_request->id) }}" method="POST" style="display:inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                </form>
+                                    <a href="{{ route('leave-requests.edit', $leave_request->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                    <form action="{{ route('leave-requests.destroy', $leave_request->id) }}" method="POST" style="display:inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                         @endforeach

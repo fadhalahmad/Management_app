@@ -15,6 +15,15 @@
     <link rel="stylesheet" href="{{ asset('mazer/assets/compiled/css/iconly.css') }}">
     <link rel="stylesheet" href="{{ asset('mazer/assets/extensions/simple-datatables/style.css')}}">
     <link rel="stylesheet" href="{{ asset('mazer/assets/extensions/table-datatables.css')}}">
+    {{-- cart.js --}}
+    <link rel="stylesheet" href="{{ asset('mazer/assets/extensions/chart.js/chart.umd.js')}}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+   {{-- drip icon --}}
+    <link rel="stylesheet" href="{{ asset('mazer/assets/extensions/@icon/dripicons/dripicons.css')}}">
+    <link rel="stylesheet" href="{{ asset('mazer/assets/compiled/css/ui-icons-dripicons.css')}}">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 </head>
 
@@ -67,49 +76,49 @@
 
                 @if(session('role') === 'HR')
 
-                    <li class="sidebar-item active ">
+                    <li class="sidebar-item {{ request()->is('dashboard') ? 'active' : ''}} ">
                         <a href="{{ url('/dashboard') }}" class='sidebar-link'>
                             <i class="bi bi-grid-fill"></i>
                             <span>Dashboard</span>
                         </a>
                     </li>
-                    <li class="sidebar-item">
+                    <li class="sidebar-item {{ request()->is('tasks') ? 'active' : ''}}">
                         <a href="{{ url('/tasks') }}" class='sidebar-link'>
                             <i class="bi bi-check-circle-fill"></i>
                             <span>Tasks</span>
                         </a>
                     </li>
-                    <li class="sidebar-item ">
+                    <li class="sidebar-item {{ request()->is('employees') ? 'active' : ''}}">
                         <a href="{{ url('/employees') }}" class='sidebar-link'>
                             <i class="bi bi-people-fill"></i>
                             <span>Employees</span>
                         </a>
                     </li>
-                     <li class="sidebar-item ">
+                     <li class="sidebar-item {{ request()->is('departements') ? 'active' : ''}}">
                         <a href="{{ url('/departements') }}" class='sidebar-link'>
                             <i class="bi bi-briefcase"></i>
                             <span>Departments</span>
                         </a>
                     </li>
-                     <li class="sidebar-item ">
+                     <li class="sidebar-item {{ request()->is('roles') ? 'active' : ''}}">
                         <a href="{{ url('/roles') }}" class='sidebar-link'>
                             <i class="bi bi-tag"></i>
                             <span>Roles</span>
                         </a>
                     </li>
-                    <li class="sidebar-item  ">
+                    <li class="sidebar-item {{ request()->is('presences') ? 'active' : ''}} ">
                         <a href="{{ url('/presences') }}" class='sidebar-link'>
                             <i class="bi bi-table"></i>
                             <span>Presences</span>
                         </a>
                     </li>
-                     <li class="sidebar-item ">
+                     <li class="sidebar-item {{ request()->is('payrolls') ? 'active' : ''}}">
                         <a href="{{ url('/payrolls') }}" class='sidebar-link'>
                             <i class="bi bi-currency-dollar"></i>
                             <span>Payrolls</span>
                         </a>
                     </li>
-                     <li class="sidebar-item ">
+                     <li class="sidebar-item {{ request()->is('leave-requests') ? 'active' : ''}}">
                         <a href="{{ url('/leave-requests') }}" class='sidebar-link'>
                             <i class="bi bi-shift-fill"></i>
                             <span>Leave Request</span>
@@ -119,31 +128,31 @@
 
                 @if(in_array(session('role'),['IT','Sales']))
 
-                     <li class="sidebar-item active ">
+                     <li class="sidebar-item {{ request()->is('dashboard') ? 'active' : ''}}">
                         <a href="{{ url('/dashboard') }}" class='sidebar-link'>
                             <i class="bi bi-grid-fill"></i>
                             <span>Dashboard</span>
                         </a>
                     </li>
-                    <li class="sidebar-item">
+                    <li class="sidebar-item {{ request()->is('tasks') ? 'active' : ''}}">
                         <a href="{{ url('/tasks') }}" class='sidebar-link'>
                             <i class="bi bi-check-circle-fill"></i>
                             <span>Tasks</span>
                         </a>
                     </li>
-                     <li class="sidebar-item  ">
+                     <li class="sidebar-item {{ request()->is('presences') ? 'active' : ''}} ">
                         <a href="{{ url('/presences') }}" class='sidebar-link'>
                             <i class="bi bi-table"></i>
                             <span>Presences</span>
                         </a>
                     </li>
-                     <li class="sidebar-item ">
+                     <li class="sidebar-item {{ request()->is('payrolls') ? 'active' : ''}}">
                         <a href="{{ url('/payrolls') }}" class='sidebar-link'>
                             <i class="bi bi-currency-dollar"></i>
                             <span>Payrolls</span>
                         </a>
                     </li>
-                     <li class="sidebar-item ">
+                     <li class="sidebar-item {{ request()->is('leave-requests') ? 'active' : ''}} ">
                         <a href="{{ url('/leave-requests') }}" class='sidebar-link'>
                             <i class="bi bi-shift-fill"></i>
                             <span>Leave Request</span>
@@ -207,6 +216,49 @@
         enableTime: true,
         dateFormat: "Y-m-d H:i:s",
     });
+
+    var ctxBar = document.getElementById('presence').getContext('2d');
+    var myBar = new Chart(ctxBar,{
+        type: "bar",
+        data: {
+            labels: ['January', 'February', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus'],
+            datasets: [{
+                label: 'total',
+                data: [],
+                backgroundColor: 'rgba(63, 82, 227, 1)',
+                borderColor: '#57CAEB'
+            }]
+        },
+        options: {
+            responsive: true,
+            title: {
+                display: true,
+                text: 'lates presence'
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    function updateData(){
+        fetch('/dashboard/presence')
+            .then(response => response.json())
+            .then((output) => {
+            myBar.data.datasets = [{
+                label: 'Total',
+                data: output,
+                backgroundColor: 'rgba(63, 82, 227, 1)',
+                borderColor: '#57CAEB'
+            }]
+
+            myBar.update();
+
+        });
+    }
+    updateData();
 </script>
 </body>
 
